@@ -138,7 +138,7 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task09_ThreeNewestEnrollments()
     {
-        throw NotImplemented(nameof(Task09_ThreeNewestEnrollments));
+        return UniversityData.Enrollments.OrderByDescending(e => e.EnrollmentDate).Select(e => $"{e.EnrollmentDate} {e.StudentId} {e.CourseId}").Take(3);
     }
 
     /// <summary>
@@ -169,7 +169,7 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task11_JoinStudentsWithEnrollments()
     {
-        throw NotImplemented(nameof(Task11_JoinStudentsWithEnrollments));
+        return UniversityData.Students.Join(UniversityData.Enrollments, st => st.Id, en => en.StudentId, (st, end) => $"{st.FirstName} {st.LastName} {end.EnrollmentDate}");
     }
 
     /// <summary>

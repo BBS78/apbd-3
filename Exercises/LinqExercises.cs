@@ -154,7 +154,7 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task10_SecondPageOfCourses()
     {
-        throw NotImplemented(nameof(Task10_SecondPageOfCourses));
+        return UniversityData.Courses.OrderBy(c => c.Title).Skip(2).Take(2).Select(c => $"{c.Title} {c.Category}").ToList();
     }
 
     /// <summary>
@@ -185,7 +185,8 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task12_StudentCoursePairs()
     {
-        throw NotImplemented(nameof(Task12_StudentCoursePairs));
+        return UniversityData.Enrollments.Join(UniversityData.Students,e => e.StudentId,s => s.Id,(e, s) => new { e, s })
+              .Join(UniversityData.Courses,es => es.e.CourseId,c => c.Id,(es, c) => $"{es.s.FirstName} {es.s.LastName} {c.Title}").ToList();
     }
 
     /// <summary>
@@ -200,7 +201,7 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task13_GroupEnrollmentsByCourse()
     {
-        throw NotImplemented(nameof(Task13_GroupEnrollmentsByCourse));
+        return UniversityData.Enrollments.Join(UniversityData.Courses,e => e.CourseId,c => c.Id,(e, c) => new {c.Title}).GroupBy(x => x.Title).Select(g => $"{g.Key} {g.Count()}").ToList();
     }
 
     /// <summary>
@@ -217,7 +218,7 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task14_AverageGradePerCourse()
     {
-        throw NotImplemented(nameof(Task14_AverageGradePerCourse));
+        return UniversityData.Enrollments.Where(e => e.FinalGrade != null).Join(UniversityData.Courses, e => e.CourseId, c => c.Id, (e, c) => new { c.Title, e.FinalGrade }).GroupBy(x => x.Title).Select(g => $"{g.Key} {g.Average(x => x.FinalGrade)}").ToList();
     }
 
     /// <summary>
@@ -233,7 +234,7 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task15_LecturersAndCourseCounts()
     {
-        throw NotImplemented(nameof(Task15_LecturersAndCourseCounts));
+        return UniversityData.Lecturers.GroupJoin(UniversityData.Courses, l => l.Id, c => c.LecturerId, (l, courses) => $"{l.FirstName} {l.LastName} {courses.Count()}").ToList();
     }
 
     /// <summary>
@@ -250,7 +251,7 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Task16_HighestGradePerStudent()
     {
-        throw NotImplemented(nameof(Task16_HighestGradePerStudent));
+        return UniversityData.Students.Join(UniversityData.Enrollments.Where(e => e.FinalGrade != null), s => s.Id, e => e.StudentId, (s, e) => new { s.FirstName, s.LastName, e.FinalGrade }).GroupBy(x => new { x.FirstName, x.LastName }).Select(g => $"{g.Key.FirstName} {g.Key.LastName} {g.Max(x => x.FinalGrade.Value)}").ToList();
     }
 
     /// <summary>
@@ -268,7 +269,7 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Challenge01_StudentsWithMoreThanOneActiveCourse()
     {
-        throw NotImplemented(nameof(Challenge01_StudentsWithMoreThanOneActiveCourse));
+        return UniversityData.Students.Join(UniversityData.Enrollments.Where(e => e.IsActive), s => s.Id, e => e.StudentId, (s, e) => new { s.FirstName, s.LastName }).GroupBy(x => new { x.FirstName, x.LastName }).Where(g => g.Count() > 1).Select(g => $"{g.Key.FirstName} {g.Key.LastName} {g.Count()}").ToList();
     }
 
     /// <summary>
@@ -285,7 +286,9 @@ public sealed class LinqExercises
     /// </summary>
     public IEnumerable<string> Challenge02_AprilCoursesWithoutFinalGrades()
     {
-        throw NotImplemented(nameof(Challenge02_AprilCoursesWithoutFinalGrades));
+        return UniversityData.Courses.Where(c => c.StartDate.Month == 4 && c.StartDate.Year == 2026)
+            .Join(UniversityData.Enrollments, c => c.Id, e => e.CourseId, (c, e) => new { c.Title, e.FinalGrade }).GroupBy(x => x.Title).Where(g => g.All(x => x.FinalGrade == null))
+            .Select(g => g.Key).ToList();
     }
 
     /// <summary>
